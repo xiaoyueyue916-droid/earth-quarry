@@ -1,0 +1,181 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>挖土 · 矿谷手记</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;color:#faf1d5;font:15px "Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 30%,#28453f,transparent 66%),repeating-radial-gradient(ellipse at 0 90%,#132728 0 19px,#1a3030 20px,#132728 21px);height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,80px);overflow:hidden}aside{width:245px}small,.tag{font-size:11px;letter-spacing:2px;font-weight:bold;color:#f0c572}h1{font-size:62px;line-height:1;margin:15px 0;text-shadow:0 5px #966040;letter-spacing:5px}h2{font-size:22px;margin:6px 0 14px}p{line-height:1.8;color:#c4d4c6;font-size:14px}button{font:inherit;font-weight:bold;background:#2b4645;color:inherit;border:1px solid #ffffff26;border-radius:12px;padding:11px 13px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.12)}button:active{transform:translateY(2px)}button:disabled{opacity:.55;cursor:default}hr{border:none;border-top:1px solid #ffffff24;margin:20px 0}.locations button,.line{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 10px;margin:9px 0;border-radius:12px;background:#ffffff09;border:1px solid #ffffff18}.locations button.selected{border-color:#ffc768;background:#ffc76815}.locations i{width:9px;height:30px;border-radius:5px}em{font-style:normal;display:block;color:#b6c6ba;font-size:12px;font-weight:400;line-height:1.65;margin-top:3px}b{color:#ffd27a}.locations b,.line button{margin-left:auto;font-size:12px;white-space:nowrap}.line button{padding:9px}.line div{flex:1}
+main{position:relative;width:min(448px,58dvh,100vw);height:min(850px,97dvh);overflow:hidden;border-radius:24px;background:#152527;box-shadow:0 0 0 5px #36514a,0 24px 70px #0007;display:flex;flex-direction:column;user-select:none}header,nav,.bar{display:flex;align-items:center;justify-content:space-between}header{padding:11px 14px;background:#162929;gap:8px}header button{background:none;border:0;padding:4px}#where{text-align:left;font-size:16px;flex:1}#where em{font:11px monospace;letter-spacing:1px}#field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:crosshair}canvas{image-rendering:pixelated}#view{width:100%;height:100%;display:block}#stats{display:flex;justify-content:space-between;position:absolute;inset:10px 12px auto;pointer-events:none;align-items:flex-start}#stats>div,#toast{padding:8px 12px;background:#122525dc;border-radius:12px;font-size:12px;box-shadow:0 2px 0 #0002}#stats strong{font:bold 25px monospace;color:white}#stats em{color:#f5eed4;font-size:11px}#toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;font-size:13px;text-align:center;color:#ffdf99;pointer-events:none}footer{padding:10px 16px max(9px,env(safe-area-inset-bottom));background:#182b2c}.bar{font-size:12px;color:#cbdbcd;gap:6px}.controls{display:grid;grid-template-columns:1fr 2.6fr 1fr;gap:10px;margin:10px 0 8px}.controls button{font-size:18px;touch-action:none;box-shadow:inset 0 -4px #0003}.gold{background:#ffc354;color:#3c2b1e;border-color:#ffdc87}nav button{font-size:13px;border:0;background:none;padding:6px 8px}nav svg{width:20px;height:20px;vertical-align:middle;margin-right:5px;stroke:#ffcf7c;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#shade{position:absolute;inset:0;background:#08141799;z-index:5;display:flex;flex-direction:column;justify-content:flex-end}#shade[hidden]{display:none}article{background:#182e2e;border-radius:22px 22px 0 0;padding:18px;overflow:auto;max-height:94%;border:1px solid #ffffff22}article header{padding:0 0 10px;position:sticky;top:-18px;background:#182e2e;z-index:2}article header button{font-size:24px;padding:3px 9px}article h2{margin:0}article p{margin:9px 0}article a{color:#ffcf7c}article .gold{width:100%}.icon{width:44px;height:44px;flex:none;background:#112222;border-radius:9px}.line strong{font-size:14px}#journal{min-height:180px}#journal div{border-left:2px solid #658379;padding-left:14px;margin-bottom:20px}#journal em{font-family:monospace}.meter{background:#ffffff18;border-radius:10px;margin:8px 0;height:6px;overflow:hidden}.meter div{height:100%;background:#efbd63}.note{color:#aac3b5;font-size:12px;line-height:1.7}
+@media(max-width:1050px){aside:last-of-type{display:none}}@media(max-width:780px){aside{display:none}main{width:min(100vw,500px);height:100dvh;border-radius:0}}@media(max-height:670px){header{padding:5px 12px}.controls{margin:5px 0}.controls button{padding:8px}footer{padding-top:6px}#stats>div{padding:5px 9px}}
+</style>
+<aside><small>EARTH ARCHIVE　/　01</small><h1>挖土</h1><p>点矿石开采，回站换装备。<br>去挖土，寻找古海和驿站的遗迹。</p><hr><small>选择勘探地点　<button onclick="switchCamp(true)">回矿谷</button></small><div class="locations" id="rail"></div><p class="note">每个地点独立存档。切换地点后，你可以随时回到原来的深度。</p></aside>
+<main>
+<header><button id="where" onclick="panel('map')"></button><button onclick="panel('shop')">研究点 <b id="cash"></b></button><button id="sound" onclick="audioToggle()">音效开</button></header>
+<div id="field"><canvas id="view" width="224" height="310"></canvas><div id="stats"><div id="depth"></div><div id="layer"></div></div><div id="toast"></div></div>
+<footer><div class="bar"><span id="sum"></span><b id="goal"></b></div>
+<div id="campBar" style="display:flex;gap:6px;margin:9px 0"><button style="flex:1" onclick="backBase()">回站交货</button><button style="flex:1" class="gold" onclick="campPanel()">矿谷工坊</button><button style="flex:1" onclick="switchCamp(false)">去挖土</button></div><div id="controls" class="controls"><button aria-label="向左下挖" data-d="-1">↙</button><button class="gold" id="dig" data-d="0">按住下挖</button><button aria-label="向右下挖" data-d="1">↘</button></div>
+<nav id="nav"></nav></footer>
+<div id="shade" hidden><article><header><h2 id="head"></h2><button aria-label="关闭" onclick="closePanel()">×</button></header><div id="body"></div></article></div>
+</main>
+<aside><small>FIELD NOTES　/　随行手记</small><h2 id="topic"></h2><p id="story"></p><hr><div class="bar"><span>地区图鉴</span><b id="count"></b></div><div class="meter"><div id="progress"></div></div><p id="target"></p><hr><small>最近出土</small><div id="journal"></div><span class="note">矿谷点选移动 · 探方长按挖掘<br>教学模拟，深度与点位为游戏设定。</span></aside>
+<script id="license" type="text/plain">MIT License
+
+Copyright (c) 2026 Roy Ashbrook
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+</script><script src="quarry.js"></script><script>
+const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),W=224;
+const areas=[
+['云南 · 澄江','寒武纪古海','约 5.18 亿年前，这里有一片受河流和海浪影响的三角洲。今天，在山坡的泥岩中，仍能看见海洋动物柔软身体的轮廓。','#93c979',
+['草根腐殖土','红褐风化层','风化泥岩','寒武纪薄层泥岩','事件沉积泥岩'],['754632','a45331','be8451','a0754e','856044'],'https://www.nature.com/articles/s41467-022-29246-z','https://www.yncj.gov.cn/cjxzfxxgk/zxgkxx5513/20220819/1371288.html'],
+['甘肃 · 敦煌','汉代驿站','悬泉置西墙外的灰区留下了驿站的日常。记账的丝帛和写给亲友的信，让我们听到两千年前旅人的声音。','#ecb766',
+['戈壁砂砾','风积沙','墙体堆积','驿站灰区','下伏砂砾'],['c58648','e6ac63','b87d47','766051','b58b5a'],'https://www.gswbj.gov.cn/a/2025/04/27/24663.html','https://www.gswbj.gov.cn/a/2023/10/24/18995.html'],
+['意大利 · 庞贝','火山下的食铺','公元 79 年，维苏威火山喷发。往下穿过灰色、白色浮石，在街边食铺的柜台边，藏着两千年前一顿饭的线索。','#ed855c',
+['地表土','火山碎屑堆积','灰色浮石','白色浮石','罗马街面'],['755041','635654','938782','cfbfa5','975440'],'https://pompeiisites.org/wp-content/uploads/Ejournal_1_16052023.pdf','https://pompeiisites.org/wp-content/uploads/italia_pompei_riv.pdf'],
+['广东 · 南海','南宋远洋商船','以“南海Ⅰ号”为原型。揭开海沙、淤泥和贝壳形成的覆盖层，看看一艘南宋商船怎样把不同窑口的瓷器装进船舱。','#5cceed',
+['海底细沙','贝壳堆积','淤泥凝结层','船货堆积','木质船舱'],['a69e76','898968','50615c','536363','624738'],'https://www.gdwsw.gov.cn/qsws/content/post_33189.html','https://www.hp.gov.cn/2021gb/zz/mtxx/content/post_11061776.html']];
+const items=[
+['长尾纳罗虫','1984 年，澄江生物群的发现从一块长尾纳罗虫化石开始。留意它扁平的身体。','bug'],
+['云南虫','细长的身体上保留着分节的痕迹。它生活在寒武纪的海里。','worm'],
+['抚仙湖虫','背部一节一节的甲片，是辨认这种早期节肢动物的线索。','bug'],
+['奇虾前附肢','弧形附肢带有一排刺，曾是古海捕食者抓住猎物的工具。','claw'],
+['驿站木简','纸张普及前，驿站用简牍记下往来的人员和物资。','slip'],
+['白素账帛','悬泉置出土的一件丝帛记下了四丈白素的支出。','silk'],
+['私人书信残片','驿站的文书中也有私人信件，讲着与今天相似的生活琐事。','letter'],
+['代购清单摹本','《元致子方书》里，写信人托朋友买鞋和笔。这里保存的是依据原信制作的数字摹本。','silk'],
+['蜗牛壳','庞贝食铺发现过蜗牛遗存。仅凭一枚壳还不能确定它是哪一道菜。','shell'],
+['鱼骨','细小的鱼骨也能成为复原古罗马饮食的证据。','fish'],
+['鸭骨残片','食铺中既有禽类图像，也发现了鸭骨碎片。','bone'],
+['碎蚕豆','考古人员发现了碎蚕豆。研究者推测它可能用来改变酒的口味。','bean'],
+['酱釉罐','“南海Ⅰ号”部分酱釉罐带有包装印痕，能帮助研究者追踪装运方式。','jar'],
+['船板残片','木船结构和货物的位置一起记录了海上贸易的细节。','wood'],
+['龙泉窑系瓷碗','浙江龙泉窑系是沉船瓷器的来源之一。多处窑口的货物在此相遇。','bowl'],
+['景德镇窑系瓷片','南宋商船上也有来自江西景德镇窑系的瓷器。','china'],
+['沉积样本','记录颗粒和颜色，作为比较上下土层的参照。','rock'],['砾石样本','圆度和粒径可以帮助分析颗粒搬运的过程。','rock'],['浮石样本','泡孔来自喷发时岩浆中逸出的气体。','rock'],['海沙样本','浅海沉积物里常混有细小的贝壳碎屑。','shell']];
+const toolsList=[['潜水套装',60,'解锁南海，下潜至海床。含面镜、气瓶和脚蹼。'],['轻型地质锤',95,'缩短每次陆地开挖时间约 35%。'],['探测灯',135,'照出下方三行可发现的样本和遗存。'],['水下吸泥器',110,'在海底清理沉积物的速度提高一倍。']];
+const nav=[['map','地图','M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2z M8 3v15 M16 6v15'],['bag','背包','M5 21V9a7 7 0 0 1 14 0v12z M8 20v-6h8v6 M9 9h6 M2 12v6 M22 12v6'],['shop','商店','M4 11v10h16V11M2 9l3-6h14l3 6q-2 5-5 1-3 4-5 0-3 4-5 0-3 4-5-1M9 21v-6h6v6'],['book','图鉴','M12 6q-5-4-10-2v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15']];
+$('nav').innerHTML=nav.map(([id,t,d])=>'<button onclick="panel(\''+id+'\')"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'+t+'<span id="'+id+'N"></span></button>').join('');
+
+const key='earthQuarry_1';let S;try{S=JSON.parse(localStorage.getItem(key))}catch{}
+function start(i,n=1){return {n,r:0,x:3,path:[],water:i===3?0:18}}
+if(!S)S={seed:Math.floor(Math.random()*2147483647),i:0,pts:0,total:0,sites:areas.map((a,i)=>start(i)),bag:{},seen:{},gear:[],log:[],mute:false};
+let noSave=false;function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{noSave=true}}
+let site=()=>S.sites[S.i],sea=()=>S.i===3,wet=()=>site().water<18,has=i=>S.gear.includes(i),area=()=>areas[S.i],metres=n=>(n/4).toFixed(2);
+function rand(a,b=0,k=0){let v=S.seed+Math.imul(a,73244475)+Math.imul(b,374761393)+Math.imul(k,1274126177)+Math.imul(site().n,42589)+S.i*811;v=Math.imul(v^v>>>16,0x7feb352d);v=Math.imul(v^v>>>15,0x846ca68b);return ((v^v>>>16)>>>0)/4294967296}
+function bounds(){let j=k=>Math.floor(rand(k,44)*3);return [[2,5,8,15,24],[2,4,6,14,17],[2,5,10,16,21],[2,4,7,11,17]][S.i].map((v,i)=>v+j(i))}
+function layer(r){let b=bounds();return Math.min(4,b.filter(x=>r>=x).length)}
+function loot(r,x){let l=layer(r),zone=[l>=3,l===3,l===4,l>=3][S.i],t=rand(r,x,33);
+if(zone&&(t<.47||r===bounds()[S.i===2?3:2]||r===bounds()[4]-2&&S.i!==1))return S.i*4+Math.floor(Math.pow(rand(r,x,53),1.5)*4);
+if(r===1||r%4===3||t<.18)return S.i===2&&(l===0||l===4)?16:16+S.i;
+return -1}
+let val=i=>i>=16?10:[22,26,32,44][i%4],bagN=()=>Object.values(S.bag).reduce((a,b)=>a+b,0),worth=()=>Object.keys(S.bag).reduce((a,b)=>a+S.bag[b]*val(+b),0),found=i=>items.slice(i*4,i*4+4).filter((_,j)=>S.seen[i*4+j]).length;
+let ac;function tone(f,d=.09,end=65,vol=.08){if(S.mute)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),a=ac.createGain();o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,ac.currentTime+d);a.gain.value=vol;a.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+function audioToggle(){S.mute=!S.mute;tone(550);refresh()}
+let msg='',until=0,hold=false,dir=0,next=0,last=0,cam=0,parts=[],mode='',H=300;
+function say(s){msg=s;until=performance.now()+2400}
+function sitesHTML(){return areas.map((a,i)=>'<button class="'+(S.i===i?'selected':'')+'" onclick="go('+i+')"><i style="background:'+a[3]+'"></i><div>'+a[0]+'<em>'+a[1]+'</em></div><b>'+(i===3&&!has(0)?'需潜水装':found(i)+' / 4')+'</b></button>').join('')}
+function refresh(){let p=site(),a=area(),l=layer(p.r),f=found(S.i),b=bounds();
+$('where').innerHTML=a[0]+' ▾<em>探方 '+String(p.n).padStart(3,'0')+'　'+(noSave?'临时进度':'自动保存')+'</em>';
+$('cash').textContent=S.pts;$('sound').textContent=S.mute?'音效关':'音效开';
+$('depth').innerHTML=(wet()?'下潜 ':sea()?'海床下 ':'深度 ')+'<strong>'+(wet()?p.water:metres(p.r))+'</strong> m';
+$('layer').innerHTML=wet()?'近海水层<em>距海底 '+(18-p.water)+' m</em>':a[4][l]+'<em>'+(sea()?'水深 18 m · ':'')+'第 '+(l+1)+' / 5 层</em>';
+$('sum').textContent='累计 '+metres(S.total)+' m · '+S.total+' 铲';$('goal').textContent=has(0)?'本地发现 '+f+'/4':S.pts>=60?'商店兑换潜水装':worth()+S.pts>=60?'背包换点 → 商店':'潜水装 '+(worth()+S.pts)+'/60';
+$('dig').textContent=wet()?'按住下潜':sea()?'按住清淤':'按住下挖';$('bagN').textContent=bagN()?' '+bagN():'';
+$('rail').innerHTML=sitesHTML();$('topic').textContent=a[1];$('story').textContent=a[2];$('count').textContent=f+' / 4';$('progress').style.width=f*25+'%';
+$('target').textContent=['沿泥岩层理，找古海动物的印痕。','找颜色较深的灰区，那里可能留有简帛。','穿过白色浮石，寻找街边的食物残留。','穿过贝壳和淤泥，寻找船舱。'][S.i];
+$('journal').innerHTML=S.log.slice(0,3).map(e=>'<div>'+items[e.id][0]+'<em>'+areas[e.i][0]+' · '+metres(e.r)+' m</em></div>').join('')||'<p>还没有发现。<br>试着朝闪光处挖两铲。</p>';save()}
+function stop(){hold=false}
+function step(d){let p=site(),now=performance.now();last=now;p.x=Math.max(0,Math.min(6,p.x+d));if(wet()){p.water+=2;tone(270,.17,500);if(!wet())say('抵达海床 · 深度从海床重新计算');refresh();return}
+let r=p.r,x=p.x,id=loot(r,x);p.path.push(x);p.r++;S.total++;tone(160+rand(r,x)*100);
+for(let i=0;i<11;i++)parts.push({x:x*32+16,y:p.r*24-15,v:(Math.random()-.5)*85,w:-25-Math.random()*55,t:now});
+if(id>=0){let first=!S.seen[id],e={id,i:S.i,n:p.n,r:r+1,l:layer(r),x};S.bag[id]=(S.bag[id]||0)+1;S.seen[id]??=e;S.log.unshift(e);S.log.length=Math.min(S.log.length,16);say((first?'首次发现 · ':'入包 · ')+items[id][0]+'　+'+val(id)+' 点待换');tone(650,.25,1100);if(first&&id<16){if(found(S.i)===4)S.pts+=50;stop();panel('find',id)}}
+if(p.r>=bounds()[4]){S.sites[S.i]=start(S.i,p.n+1);cam=0;parts=[];say('本探方已记录 · 移至相邻探方 '+(p.n+1));if(!mode)tone(350,.3,720)}refresh()}
+function begin(d){if(camp||mode||hold)return;hold=true;dir=d;step(d);next=performance.now()+410}
+document.querySelectorAll('[data-d],#field').forEach(el=>{let direction=e=>el===$('field')?Math.max(-1,Math.min(1,Math.round(((e.clientX-el.getBoundingClientRect().left)/el.clientWidth*7-.5)-site().x))):+el.dataset.d;
+el.onpointerdown=e=>{if(camp){pointCamp(e);return}e.preventDefault();el.setPointerCapture(e.pointerId);begin(direction(e))};el.onpointermove=e=>{if(hold&&el.hasPointerCapture(e.pointerId))dir=direction(e)};el.onlostpointercapture=stop;el.oncontextmenu=e=>e.preventDefault()});
+window.onpointerup=window.onpointercancel=window.onblur=stop;document.onvisibilitychange=stop;
+let keys={ArrowLeft:-1,ArrowRight:1,ArrowDown:0,' ':0};window.onkeydown=e=>{if(e.key==='Escape')closePanel();if(e.key==='b')panel('bag');if(e.key in keys&&!mode&&!camp){e.preventDefault();if(!e.repeat)begin(keys[e.key])}};window.onkeyup=stop;
+function go(i){if(camp)switchCamp(false);if(i===3&&!has(0)){panel('shop');return}S.i=i;cam=site().r*24;parts=[];closePanel();say(area()[1]+' · 第 '+site().n+' 探方');refresh()}
+function swap(id){for(let k in S.bag)if(id==null||+k===id){S.pts+=val(+k)*S.bag[k];delete S.bag[k]}tone(460,.2,990);refresh();panel('bag')}
+function buy(i){let price=toolsList[i][1];if(has(i)||S.pts<price)return;S.pts-=price;S.gear.push(i);tone(440,.4,880);refresh();panel('shop')}
+function closePanel(){mode='';$('shade').hidden=true}
+$('shade').onclick=e=>{if(e.target===$('shade'))closePanel()};
+function row(id,title,info,btn=''){return '<div class="line"><canvas width="24" height="24" class="icon" data-id="'+id+'"></canvas><div><strong>'+title+'</strong><em>'+info+'</em></div>'+btn+'</div>'}
+function detail(id){let e=S.seen[id];return e?items[id][1]+'<br>初见于 '+areas[e.i][0]+' · 探方 '+e.n+' · '+areas[e.i][4][e.l]+' · '+metres(e.r)+' m':'尚未记录'}
+function panel(m,id){stop();mode=m;let body='',a=area(),h={find:found(S.i)===4?'地区集齐 · 奖励 50 点':'首次发现',map:'选择起点',bag:'勘探背包',shop:'装备商店',book:'地球图鉴'}[m];
+if(m==='map')body='<p>先选澄江、敦煌或庞贝。交存发现换取潜水套装，再去南海。</p><div class="locations">'+sitesHTML()+'</div><p>'+a[2]+'</p><div class="note">世界编号 '+S.seed+' · 每个新存档随机生成地层厚度与发现位置。每铲 0.25 米，完成一段自动转至相邻探方，累计进尺持续增加。</div>';
+if(m==='map')body='<button class="gold" onclick="switchCamp(true)">矿谷营地 · 开采矿石</button>'+body;
+
+if(m==='find')body=row(id,items[id][0],detail(id))+'<p>已收入背包。提交数字样本可得到 <b>'+val(id)+' 研究点</b>，本机图鉴保留首次记录。</p><button class="gold" onclick="closePanel()">继续探索</button>';
+if(m==='bag')body='<p>已收集 '+bagN()+' 件 · 可兑换 <b>'+worth()+' 研究点</b></p>'+Object.keys(S.bag).map(k=>row(k,items[k][0]+' × '+S.bag[k],val(+k)+' 点 / 件','<button onclick="swap('+k+')">交存此类</button>')).join('')+(bagN()?'<button class="gold" onclick="swap()">全部交存 · +'+worth()+' 点</button>':'<p>朝闪光处挖掘，发现会自动装入背包。</p>')+'<p class="note">交存的是模拟研究样本。图鉴和首次发现信息会留下。</p><button onclick="panel(\'shop\')">去商店 · 余额 '+S.pts+'</button>';
+if(m==='bag')body='<button onclick="campPanel()">矿袋 '+Q.stack.length+' / '+capacity(Q)+' · 矿谷工坊</button>'+body;
+if(m==='shop')body='<p>研究点 <b>'+S.pts+'</b>　背包待换 '+worth()+' 点　<button onclick="panel(\'bag\')">去背包</button></p>'+toolsList.map(([n,v,t],j)=>'<div class="line"><div><strong>'+n+'</strong><em>'+t+'</em></div>'+(has(j)?'<b>已装备</b>':'<button '+(S.pts<v?'disabled':'')+' onclick="buy('+j+')">'+v+' 点兑换</button>')+'</div>').join('')+(has(0)?'<button class="gold" onclick="go(3)">前往南海</button>':'<p>先在陆地挖掘，将背包里的发现交存给研究站。</p>');
+if(m==='book')body='<p>每个地区集齐 4 种发现，奖励 50 研究点。</p><small>'+a[0]+'　'+found(S.i)+' / 4</small><p>'+a[2]+'</p>'+[0,1,2,3].map(k=>{let j=S.i*4+k;return row(S.seen[j]?j:-1,S.seen[j]?items[j][0]:'未发现',S.seen[j]?detail(j):$('target').textContent)}).join('')+'<p>资料原型　<a target="_blank" rel="noopener" href="'+a[6]+'">研究资料 01</a>　<a target="_blank" rel="noopener" href="'+a[7]+'">资料 02</a></p><p class="note">本作仅为数字模拟。埋深、水深、层厚、外观和共存关系为玩法示意，不能用作真实发掘依据。请保护遗址和化石原产地。</p><button onclick="panel(\'map\')">切换地区查看其他图鉴</button>';
+body+='<p><button onclick="credits()">开源许可</button></p>';$('head').textContent=h;$('body').innerHTML=body;$('shade').hidden=false;document.querySelector('article').scrollTop=0;document.querySelectorAll('.icon').forEach(el=>icon(el.getContext('2d'),+el.dataset.id))}
+
+function icon(ctx,id){let t=items[id]?.[2],r=(x,y,w,h,col='#f5d798')=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)},dark='#935935',blue='#84c5ba';
+if(id<0){ctx.fillStyle='#acb09e';ctx.font='bold 16px monospace';ctx.fillText('?',7,18);return}
+if(t==='bug'){for(let i=0;i<8;i++){let w=7-Math.floor(Math.abs(i-2)*.95);r(12-w,4+i*2,w*2,2,dark);r(12-w,4+i*2,w*2-1,1);r(11,5+i*2,2,2)}r(8,5,2,2,'#302726');r(14,5,2,2,'#302726');r(11,19,1,4)}
+else if(t==='worm'||t==='claw'){for(let j=0;j<16;j++){let y=Math.floor(6+(j-7)**2/6);r(j+4,y,1,4,j%2?dark:'#efc779');if(t==='claw'&&j%3===1)r(j+4,y+4,1,4)}}
+else if(['silk','slip','letter','wood'].includes(t)){r(5,4,14,16,t==='wood'?dark:'#eac487');for(let j=0;j<3;j++){r(5+j*6,3,2,18,'#bc7f46');for(let i=0;i<4;i++)r(8+j*4,6+i*3,2,1,'#613729')}}
+else if(t==='fish'){r(3,11,18,2);for(let j=6;j<18;j+=3)r(j,8,1,8);r(3,9,4,6);r(4,10,1,1,dark)}
+else if(t==='bone'){r(4,10,16,4);for(let i of [3,17]){r(i,7,4,5);r(i,13,4,4)}}
+else if(t==='jar'){r(8,4,8,4,dark);r(5,8,14,9,dark);r(7,17,10,3,dark);r(7,4,10,2);r(7,9,2,6,'#dd9259')}
+else if(t==='bowl'||t==='china'){r(3,8,18,4,blue);r(5,12,14,3,blue);r(8,15,8,3,blue);r(3,7,18,2,'#e8ffdf');r(8,18,8,1);if(t==='china')r(12,8,2,7,'#285483')}
+else{for(let y=-6;y<=6;y++){let w=Math.round(Math.sqrt(45-y*y));r(12-w,y+12,w*2,1,t==='rock'?'#cbae8a':t==='bean'?'#d98757':'#eec28d')}r(7,8,6,2,'#fff2cb');r(9,15,8,2,dark);if(t==='shell'){r(15,9,2,6,dark);r(11,9,4,2,dark);r(11,10,2,3,dark)}}}
+function box(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
+function poly(col,...pts){g.beginPath();for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fillStyle=col;g.fill()}
+function sky(y,h,a,b){let v=g.createLinearGradient(0,y,0,y+h);v.addColorStop(0,a);v.addColorStop(1,b);box(0,y,W,h,v)}
+function tree(x,y,h){box(x-1,y-h,3,h,'#553c29');for(let j=0;j<3;j++){let a=y-h+j*h*.2,w=h*(.16+.04*j);poly('#143f36',x,a-6,x-w,a+h*.37,x+w,a+h*.37);poly('#337349',x,a-6,x-w,a+h*.35,x,a+h*.26);box(x-w+2,a+h*.32,3,1,'#84a946')}}
+function scenery(Y,t){let i=S.i;if(sea()){sky(0,H,'#2fadb9','#0c354c');for(let j=0;j<8;j++){let x=j*40-50+Math.sin(t+j)*6;poly('#befff319',x,0,x+10,0,x-52,H,x-100,H)}
+for(let j=0;j<16;j++){let x=(t*6+rand(j,8)*250)%250-10,y=rand(j,6)*H;box(x,y,7,3,'#165061');box(x-2,y-1,2,5,'#165061');box(x+5,y,1,1,'#e0d293')}
+if(Y<H+60){for(let x=0;x<W;x+=5){let a=rand(x,1)*20;for(let j=0;j<a;j+=2)box(x+Math.sin(t+j*.2)*2,Y-j,2,3,'#27655c')}poly('#483837',140,Y-12,215,Y-28,200,Y,151,Y);box(176,Y-44,3,40,'#403235');box(159,Y-33,35,2,'#453439')}return}
+let base=Math.min(Y,Math.floor(H*.42));sky(0,base,i===1?'#d67f55':i===2?'#9b8f88':'#59acc8',i===1?'#ffda90':'#fbe3ad');
+for(let j=-11;j<=11;j++){let w=Math.round(Math.sqrt(128-j*j));box(157-w,base-66+j,2*w,1,'#fff2bd')}
+for(let j=0;j<9;j++){let x=(rand(j,3)*260+t*1.4)%260-36,y=base-39-rand(j,19)*50;box(x,y,28,3,'#fff5d891');box(x+9,y-3,13,3,'#fff5d86a')}
+for(let l=0;l<3;l++){let color=[['#87a99a','#50887a','#275d50'],['#e5a562','#c37a46','#a55930'],['#807677','#6d6861','#494c45']][i][l];for(let x=0;x<W;x+=2){let z=x*.045+l*6+rand(0,l)*10;let h=9+(3-l)*11+(Math.sin(z)+Math.cos(z*2.3)*.56)*(i===1?6:10)+rand(x,l)*3;box(x,Y-h,2,h+2,color)}}
+if(i===0){for(let x of [3,13,26,38,78,147,189,211,223])tree(x,Y,19+rand(x,2)*33)}
+if(i===1){for(let x=138;x<212;x+=4)box(x,Y-20-rand(x,74)*4,4,24,'#b6773d');box(154,Y-33,21,33,'#deb96d');box(158,Y-23,5,7,'#663b24');box(170,Y-31,5,30,'#92532b');box(188,Y-14,11,14,'#744325')}
+if(i===2){poly('#4e4849',105,Y-22,164,Y-68,181,Y-65,224,Y-20);poly('#7d6a63',164,Y-68,150,Y-27,107,Y-23);for(let x=140;x<223;x+=21){box(x,Y-26,8,26,'#dcac76');box(x-2,Y-28,12,4,'#eed3a5')}box(138,Y-32,77,5,'#b7633e')}
+poly('#b96327',28,Y,48,Y-25,68,Y-25,86,Y);poly('#ffbe4a',28,Y,48,Y-25,66,Y);poly('#f4912a',48,Y-25,68,Y-25,86,Y,66,Y);poly('#452b26',37,Y,48,Y-19,54,Y);box(69,Y-11,8,5,'#6d482a');box(84,Y-33,1,33,'#433832');box(85,Y-33,12,7,'#ef4c28');box(85,Y-33,3,7,'#ffd65e');
+for(let x=0;x<W;x+=2){let h=i?rand(x,4)*2:rand(x,4)*6;box(x,Y-h,2,h+2,i?'#ddb16e':'#73ae46');if(!i&&rand(x,55)<.14)box(x,Y-h-1,2,2,'#ffe89c')}}
+function terrain(Y,t,p){let from=Math.max(0,Math.floor(-Y/24)),end=Math.min(bounds()[4],Math.ceil((H-Y)/24)+1),a=area();
+for(let r=from;r<end;r++){let y=Y+r*24,l=layer(r),col='#'+a[5][l];box(0,y,W,24,col);
+for(let x=0;x<W;x+=4){let h=Math.floor(2*Math.sin(x/16+r)+rand(x,r)*4);if(r>0)box(x,y,4,h+2,'#'+a[5][layer(r-1)]);box(x,y+h,4,2,'#3019263a');if(!S.i&&l>=2)for(let k=1;k<4;k++)box(x,y+h+k*5,4,1,'#ffdf961f')}
+for(let k=0;k<122;k++){let x=rand(r,k,7)*W,q=rand(k,r,1)*22+y,w=1+rand(k,r,8)**4*6;box(x,q,w,1+k%2,k%2?'#30192933':'#fff1b035');if(w>=5){box(x+1,q-1,w-2,1,'#ffdead55');box(x+1,q+2,w-1,1,'#29182942')}}
+if(!r){box(0,y,W,3,S.i?'#f1bd7a':'#92c743');if(!S.i)for(let j=0;j<W;j+=7){let x=j;for(let k=4;k<rand(j,43)*24;k+=2){x+=rand(k,j,5)*3-1.4;box(x,y+k,1,2,'#c78549')}}}
+if(S.i===2&&l===4||sea()&&l===4){for(let x=-(r%2)*14;x<W;x+=28){box(x,y,27,7,'#34252d60');box(x+1,y,26,1,'#fed68391')}}
+if(r<p.r){let x=p.path[r]*32,w=32;if(r&&x!==p.path[r-1]*32){let xx=Math.min(x,p.path[r-1]*32);box(xx,y-6,64,14,'#342329');box(xx+3,y-4,58,10,sea()?'#124354':'#1f171e')}
+box(x,y,32,24,'#3c2726');box(x+2,y,28,24,sea()?'#16475a':'#21191e');for(let k=0;k<4;k++){box(x,y+6*k,rand(r,k)*5,5,'#462b28');box(x+28,y+6*k,4,4,'#5b382c')}if(r%4===0&&!sea()){box(x-2,y,36,4,'#914b27');box(x-1,y,34,1,'#d78a42')}}
+if(r>=p.r&&!wet()&&r-p.r<=(has(2)?2:1)){for(let x=0;x<7;x++){let id=loot(r,x);if(id<0 || (!has(2)&&rand(r,x,112)>.36 && x!==Math.floor(rand(r,14)*7)))continue;let xx=x*32+16,yy=y+13;if(has(2)){g.save();g.translate(xx-12,yy-12);icon(g,id);g.restore()}else{let w=2+Math.sin(t*3+x+r)*1.2;box(xx-5,yy-5,11,11,'#ffc84a26');box(xx-w,yy,2*w+1,1,'#fff3ad');box(xx,yy-w,1,2*w+1,'#fff3ad');if(id<16)box(xx+4,yy-4,2,2,'#ffe597')}}}
+}
+if(end===bounds()[4])box(0,Y+end*24,224,H,'#352c32');
+for(let j=from;j<end;j++){let y=Y+j*24;box(0,y,j%4?3:7,1,'#ffefd599');if(j%4===0){box(0,y+2,17,9,'#211a20aa');g.font='7px monospace';g.fillStyle='#ffeac1';g.fillText(j/4+'m',2,y+9)}}}
+function miner(x,y,t){let d=!camp&&sea(),b=(performance.now()-last)<180?2:0;g.save();g.translate(Math.floor(x),Math.floor(y));let v=g.createRadialGradient(0,0,1,0,0,38);v.addColorStop(0,'#ffc54d70');v.addColorStop(1,'#ffc54d00');box(-38,-38,76,76,v);
+for(let j of [-7,2]){box(j,-8,5,8,'#233040');box(j,-3,d?10:7,3,'#17232c')}
+g.translate(0,b);box(-10,-17,18,10,'#27212a');box(-11,-17,5,10,d?'#c3d7de':'#a26030');box(-6,-16,12,8,d?'#256896':'#ed7734');box(-6,-11,12,2,'#ffce68');box(-7,-26,15,11,'#31202a');box(-4,-24,11,7,d?'#70ddff':'#f5b67c');box(3,-23,2,3,'#1d2630');box(-7,-30,13,6,d?'#295477':'#ffbc24');box(-4,-31,8,2,'#ffe381');box(-9,-26,19,2,d?'#173244':'#d88718');box(4,-29,5,4,'#fff39c');box(6,-15,4,5,'#ffcc84');if(d){box(-10,-2,9,2,'#59b8b3');box(3,-2,9,2,'#59b8b3');box(-10,-18,3,10,'#e5b947')}g.translate(9,-13);g.rotate(b?2.5:.55);box(-1,-12,2,16,'#c48547');if(d){box(-2,-15,4,15,'#7397a5');box(-3,-15,6,3,'#d7e5d4')}else box(-4,-14,8,5,'#bcc5bd');box(-3,-15,6,1,'#eff7d5');g.restore();if(d)for(let k=0;k<4;k++)box(x+8+Math.sin(k+t)*4,y-24-(t*13+k*8)%35,2,2,'#cbf7ff')}
+function frame(now){if(camp){campDraw(now);requestAnimationFrame(frame);return}if(hold&&now>=next){step(dir);next=now+(wet()?260:sea()?(has(3)?190:380):has(1)?220:340)}
+let p=site(),t=now/1000;cam+=(p.r*24-cam)*.23;let base=Math.floor(H*.43),Y=base-Math.round(cam)+(wet()?Math.round((18-p.water)*H/30):0);box(0,0,W,H,'#432e2c');if(Y>0)scenery(Y,t);terrain(Y,t,p);let x=p.x*32+16,y=wet()?base:Y+p.r*24;
+if(cam>50){let fade=g.createLinearGradient(0,0,0,H);fade.addColorStop(0,'#0c101bb5');fade.addColorStop(.45,'#17101805');fade.addColorStop(1,'#130d1ba0');box(0,0,W,H,fade)}
+miner(x,y,t);if(!wet()){let a=x+dir*32;if(!hold||a<0||a>224)a=x;box(a-13,y+2,26,1,'#ffdd84');box(a-13,y+2,1,5,'#ffdd84');box(a+12,y+2,1,5,'#ffdd84')}
+parts=parts.filter(q=>now-q.t<430);for(let q of parts){let z=(now-q.t)/1000;box(q.x+q.v*z,Y+q.y+q.w*z+220*z*z,2,2,'#ecc178')}
+let s=now<until?msg:wet()?'按住下潜 · 寻找南宋商船':!S.total?'地图选起点 · 长按挖掘，斜挖追光':p.r===0?'新的探方 · 进尺已累计':$('target').textContent;if($('toast').textContent!==s)$('toast').textContent=s;requestAnimationFrame(frame)}
+function resize(){H=c.height=Math.max(170,Math.round($('field').clientHeight*224/$('field').clientWidth))}
+</script><script src="camp.js"></script><script>window.onresize=resize;initCamp();switchCamp(camp);requestAnimationFrame(frame);
+</script></html>
+
+
